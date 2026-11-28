@@ -16,6 +16,8 @@ namespace TFE_Editor
 {
 	void level_prepareNew();
 	bool level_newLevelUi();
+	void level_createEmpty();
+
 
 	const char* level_getDarkForcesSlotName(s32 index);
 	s32 level_getDarkForcesSlotCount();

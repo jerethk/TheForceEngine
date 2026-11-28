@@ -341,6 +341,10 @@ namespace TFE_Editor
 			{
 				ImGui::OpenPopup("Texture Sources");
 			} break;
+			case POPUP_OVERWRITE_LEVEL_CONFIRM:
+			{
+				ImGui::OpenPopup("Overwrite Confirmation");
+			} break;
 			case POPUP_RELOAD_CONFIRM:
 			{
 				ImGui::OpenPopup("Reload Confirmation");
@@ -430,6 +434,14 @@ namespace TFE_Editor
 			case POPUP_NEW_LEVEL:
 			{
 				if (level_newLevelUi())
+				{
+					ImGui::CloseCurrentPopup();
+					s_editorPopup = POPUP_NONE;
+				}
+			} break;
+			case POPUP_OVERWRITE_LEVEL_CONFIRM:
+			{
+				if (LevelEditor::overwriteLevelConfirmation())
 				{
 					ImGui::CloseCurrentPopup();
 					s_editorPopup = POPUP_NONE;

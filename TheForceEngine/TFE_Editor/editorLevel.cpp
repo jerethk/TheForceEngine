@@ -59,35 +59,36 @@ namespace TFE_Editor
 		s_newLevel = NewLevel{};
 	}
 
-	bool level_createEmpty(NewLevel& level)
+	void level_createEmpty()
 	{
 		char levelPath[TFE_MAX_PATH];
 		Project* project = project_get();
 		assert(project);
 
 		char tflPath[TFE_MAX_PATH];
-		sprintf(tflPath, "%s/%s.tfl", project->path, c_darkForcesSlots[level.slotId]);
+		sprintf(tflPath, "%s/%s.tfl", project->path, c_darkForcesSlots[s_newLevel.slotId]);
+
 		if (FileUtil::exists(tflPath))
 		{
 			FileUtil::deleteFile(tflPath);
 		}
 
-		sprintf(levelPath, "%s/%s.LEV", project->path, c_darkForcesSlots[level.slotId]);
+		sprintf(levelPath, "%s/%s.LEV", project->path, c_darkForcesSlots[s_newLevel.slotId]);
 		FileStream file;
 		if (!file.open(levelPath, Stream::MODE_WRITE))
 		{
-			return false;
+			return;
 		}
-		strcpy(project->levelToOpen, c_darkForcesSlots[level.slotId]);
+		strcpy(project->levelToOpen, c_darkForcesSlots[s_newLevel.slotId]);
 
 		char buffer[256];
 		strcpy(buffer, "LEV 2.1\r\n");
 		file.writeBuffer(buffer, (u32)strlen(buffer));
 
-		sprintf(buffer, "LEVELNAME %s\r\n", level.name);
+		sprintf(buffer, "LEVELNAME %s\r\n", s_newLevel.name);
 		file.writeBuffer(buffer, (u32)strlen(buffer));
 
-		sprintf(buffer, "PALETTE %s.PAL\r\n", c_darkForcesSlots[level.slotId]);
+		sprintf(buffer, "PALETTE %s.PAL\r\n", c_darkForcesSlots[s_newLevel.slotId]);
 		file.writeBuffer(buffer, (u32)strlen(buffer));
 
 		strcpy(buffer, "MUSIC surfin.GMD\r\n");
@@ -103,7 +104,31 @@ namespace TFE_Editor
 		file.writeBuffer(buffer, (u32)strlen(buffer));
 				
 		file.close();
-		return true;
+
+		AssetBrowser::rebuildAssets();
+		return;
+	}
+
+	bool level_tryCreateNew()
+	{
+		Project* project = project_get();
+		assert(project);
+
+		char tflPath[TFE_MAX_PATH];
+		char levelPath[TFE_MAX_PATH];
+		sprintf(tflPath, "%s/%s.tfl", project->path, c_darkForcesSlots[s_newLevel.slotId]);
+		sprintf(levelPath, "%s/%s.LEV", project->path, c_darkForcesSlots[s_newLevel.slotId]);
+
+		if (FileUtil::exists(tflPath) || FileUtil::exists(levelPath))
+		{
+			openEditorPopup(POPUP_OVERWRITE_LEVEL_CONFIRM);
+			return false;
+		}
+		else
+		{
+			level_createEmpty();
+			return true;
+		}
 	}
 
 	bool level_newLevelUi()
@@ -131,9 +156,7 @@ namespace TFE_Editor
 
 			if (ImGui::Button("Create Level##Level"))
 			{
-				level_createEmpty(s_newLevel);
-				AssetBrowser::rebuildAssets();
-				finished = true;
+				finished = level_tryCreateNew();
 			}
 			ImGui::SameLine();
 			if (ImGui::Button("Cancel##Level"))

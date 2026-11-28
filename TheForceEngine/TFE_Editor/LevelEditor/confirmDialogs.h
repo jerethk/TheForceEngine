@@ -4,4 +4,5 @@ namespace LevelEditor
 {
 	bool reloadConfirmation();
 	bool exitSaveConfirmation();
+	bool overwriteLevelConfirmation();
 }
