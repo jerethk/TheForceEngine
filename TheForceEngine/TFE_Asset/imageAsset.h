@@ -26,4 +26,5 @@ namespace TFE_Image
 	void addModImage(u8* buffer, u32 len, const char* name);
 	bool isModImage(SDL_Surface* sdlimg);
 	void freeModImages();
+	bool lfdModImageExists();
 }

@@ -380,4 +380,24 @@ namespace TFE_Image
 		}
 		s_modImages.clear();
 	}
+
+	bool lfdModImageExists()
+	{
+		if (s_modImages.size() == 0)
+		{
+			return false;
+		}
+
+		for (u32 i = 0; i < s_modImages.size(); i++)
+		{
+			if (s_modImages.at(i).length() < 4) { continue; }
+
+			std::string prefix = s_modImages.at(i).substr(0, 4);
+			const char* cPrefix = prefix.c_str();
+			if (strcasecmp(cPrefix, "DELT") == 0) { return true; }
+			if (strcasecmp(cPrefix, "ANIM") == 0) { return true; }
+		}
+
+		return false;
+	}
 }
