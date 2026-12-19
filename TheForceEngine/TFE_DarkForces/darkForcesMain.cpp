@@ -956,6 +956,23 @@ namespace TFE_DarkForces
 		return buffer;
 	}
 
+	void loadAndParseJson(const char* path, void (*parseFunction)(char*, bool))
+	{
+		FileStream file;
+		if (!file.open(path, FileStream::MODE_READ)) { return; }
+		const size_t size = file.getSize();
+		char* data = (char*)malloc(size + 1);
+
+		if (size > 0 && data)
+		{
+			file.readBuffer(data, (u32)size);
+			data[size] = 0;
+			file.close();
+			parseFunction(data, true);
+			free(data);
+		}
+	}
+
 	void loadCustomGob(const char* gobName)
 	{
 		FilePath archivePath;
@@ -1277,73 +1294,25 @@ namespace TFE_DarkForces
 					sprintf(jsonPath, "%s%s", modPath, "projectiles.json");
 					if (FileUtil::exists(jsonPath))
 					{
-						FileStream file;
-						if (!file.open(jsonPath, FileStream::MODE_READ)) { return; }
-						const size_t size = file.getSize();
-						char* data = (char*)malloc(size + 1);
-
-						if (size > 0 && data)
-						{
-							file.readBuffer(data, (u32)size);
-							data[size] = 0;
-							file.close();
-							TFE_ExternalData::parseExternalProjectiles(data, true);
-							free(data);
-						}
+						loadAndParseJson(jsonPath, TFE_ExternalData::parseExternalProjectiles);
 					}
 
 					sprintf(jsonPath, "%s%s", modPath, "effects.json");
 					if (FileUtil::exists(jsonPath))
 					{
-						FileStream file;
-						if (!file.open(jsonPath, FileStream::MODE_READ)) { return; }
-						const size_t size = file.getSize();
-						char* data = (char*)malloc(size + 1);
-
-						if (size > 0 && data)
-						{
-							file.readBuffer(data, (u32)size);
-							data[size] = 0;
-							file.close();
-							TFE_ExternalData::parseExternalEffects(data, true);
-							free(data);
-						}
+						loadAndParseJson(jsonPath, TFE_ExternalData::parseExternalEffects); 
 					}
 
 					sprintf(jsonPath, "%s%s", modPath, "pickups.json");
 					if (FileUtil::exists(jsonPath))
 					{
-						FileStream file;
-						if (!file.open(jsonPath, FileStream::MODE_READ)) { return; }
-						const size_t size = file.getSize();
-						char* data = (char*)malloc(size + 1);
-
-						if (size > 0 && data)
-						{
-							file.readBuffer(data, (u32)size);
-							data[size] = 0;
-							file.close();
-							TFE_ExternalData::parseExternalPickups(data, true);
-							free(data);
-						}
+						loadAndParseJson(jsonPath, TFE_ExternalData::parseExternalPickups);
 					}
 
 					sprintf(jsonPath, "%s%s", modPath, "weapons.json");
 					if (FileUtil::exists(jsonPath))
 					{
-						FileStream file;
-						if (!file.open(jsonPath, FileStream::MODE_READ)) { return; }
-						const size_t size = file.getSize();
-						char* data = (char*)malloc(size + 1);
-
-						if (size > 0 && data)
-						{
-							file.readBuffer(data, (u32)size);
-							data[size] = 0;
-							file.close();
-							TFE_ExternalData::parseExternalWeapons(data, true);
-							free(data);
-						}
+						loadAndParseJson(jsonPath, TFE_ExternalData::parseExternalWeapons);
 					}
 				}
 			}
