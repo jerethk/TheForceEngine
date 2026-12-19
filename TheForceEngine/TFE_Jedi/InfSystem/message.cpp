@@ -120,7 +120,7 @@ namespace TFE_Jedi
 
 				u32 nameLength = 0;
 				SERIALIZE(LevelState_SaveSectorNames, nameLength, 0);
-				for (s32 i = 0; i < nameLength; i++)
+				for (u32 i = 0; i < nameLength; i++)
 				{
 					SERIALIZE(LevelState_SaveSectorNames, msgAddr->name[i], 0);
 				}
@@ -138,7 +138,7 @@ namespace TFE_Jedi
 			{
 				u32 nameLength = strlen(msgAddr->name);
 				SERIALIZE(LevelState_SaveSectorNames, nameLength, 0);
-				for (s32 i = 0; i < nameLength; i++)
+				for (u32 i = 0; i < nameLength; i++)
 				{
 					SERIALIZE(LevelState_SaveSectorNames, msgAddr->name[i], 0);
 				}

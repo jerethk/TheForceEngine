@@ -1081,9 +1081,9 @@ namespace TFE_DarkForces
 		contentRect.top = (s16)(s_overlayRect.top * 2);
 		contentRect.bottom = (s16)(s_overlayRect.bottom * 2 - 1);
 
-		for (s32 y = 0; y < height; y++)
+		for (u32 y = 0; y < height; y++)
 		{
-			for (s32 x = 0; x < width; x++)
+			for (u32 x = 0; x < width; x++)
 			{
 				if ((x >= contentRect.left && x <= contentRect.right) && (y >= contentRect.top && y <= contentRect.bottom)) { continue; }	// skip pixels in the content rect
 
@@ -1110,9 +1110,9 @@ namespace TFE_DarkForces
 		s16 xOffset = deltData[0] * 2;
 		s16 yOffset = deltData[1] * 2;
 
-		for (s32 y = 0; y < height; y++)
+		for (u32 y = 0; y < height; y++)
 		{
-			for (s32 x = 0; x < width; x++)
+			for (u32 x = 0; x < width; x++)
 			{
 				u32 srcPixel = hiResActor->array[index][y * hiResActor->imageWidths[index] + x];
 				u32 dstPixel = s_highResBitmap[(yOffset + y) * 640 + xOffset + x];
@@ -1150,7 +1150,7 @@ namespace TFE_DarkForces
 
 		for (s32 y = clipTop; y < clipBot; y++)
 		{
-			for (s32 x = 0; x < width; x++)
+			for (u32 x = 0; x < width; x++)
 			{
 				u32 srcPixel = s_briefingHigh->array[0][y * s_briefingHigh->imageWidths[0] + x];
 				u32 dstPixel = s_highResBitmap[(yOffset + y - clipTop) * 640 + xOffset + x];
