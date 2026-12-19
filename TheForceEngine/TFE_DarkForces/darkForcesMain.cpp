@@ -43,6 +43,7 @@
 #include <TFE_Audio/audioSystem.h>
 #include <TFE_Asset/modelAsset_jedi.h>
 #include <TFE_Asset/spriteAsset_Jedi.h>
+#include <TFE_Asset/imageAsset.h>
 #include <TFE_Archive/archive.h>
 #include <TFE_Archive/zipArchive.h>
 #include <TFE_Archive/gobMemoryArchive.h>
@@ -1184,7 +1185,7 @@ namespace TFE_DarkForces
 					delete zipArchive;
 				}
 			}
-			else
+			else // not a zip archive, so assume it is a GOB
 			{
 				Archive* archive = Archive::getArchive(ARCHIVE_GOB, gobName, archivePath.path);
 				if (archive)
@@ -1248,6 +1249,20 @@ namespace TFE_DarkForces
 					{
 						sprintf(lfdPath, "%s%s", modPath, lfdName[i]);
 						TFE_Paths::addSingleFilePath(lfdName[i], lfdPath);
+					}
+
+					// Look for PNGs
+					char pngPath[TFE_MAX_PATH];
+					fileList.clear();
+					FileUtil::readDirectory(modPath, "png", fileList);
+					const size_t pngCount = fileList.size();
+
+					for (size_t i = 0; i < pngCount; i++)
+					{
+						std::string fName = TFE_A11Y::toUpper(fileList.at(i));	// store in uppercase
+						const char* name = fName.c_str();
+						sprintf(pngPath, "%s%s", modPath, name);
+						TFE_Image::addModImage(pngPath, name);
 					}
 
 					// Load external data overrides

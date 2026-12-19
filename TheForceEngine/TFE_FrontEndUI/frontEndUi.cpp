@@ -532,6 +532,7 @@ namespace TFE_FrontEndUI
 		TFE_ExternalData::clearExternalPickups();						// clear pickups
 		TFE_ExternalData::clearCustomProjectiles();						// clear custom projectiles
 		TFE_ExternalData::clearCustomEffects();							// clear custom effects
+		TFE_Image::freeModImages();
 
 		// Restore the default messages if you are exiting a mod. 
 		if (TFE_System::modMessagesLoaded())

@@ -5,6 +5,7 @@
 #include "ldraw.h"
 #include <TFE_System/system.h>
 #include <TFE_System/utf8.h>
+#include <TFE_A11y/accessibility.h>
 #include <TFE_Asset/imageAsset.h>
 #include <TFE_Memory/memoryRegion.h>
 #include <TFE_FileSystem/fileutil.h>
@@ -25,7 +26,7 @@ namespace TFE_DarkForces
 		return TFE_Image::get(utf8Path);
 	}
 
-	HighResActor* highResActor_loadFromPng(const char* lfdName, const char* actorName, u16 frameCount, bool anim/*default true*/)
+	HighResActor* highResActor_getFromPng(const char* lfdName, const char* actorName, u16 frameCount, bool anim/*default true*/)
 	{
 		HighResActor* actor = actorHighRes_alloc();
 		if (!actor)
@@ -40,7 +41,7 @@ namespace TFE_DarkForces
 		const char* actorType = anim ? "ANIM" : "DELT";
 		const char* formatStr = anim ? "%slfd/enhanced/%s/%s%s_%d.png" : "%slfd/enhanced/%s/%s%s.png";
 
-		for (s32 i = 0; i < numFrames; i++)
+		for (u32 i = 0; i < numFrames; i++)
 		{
 			char path[TFE_MAX_PATH];
 			sprintf(
@@ -51,12 +52,21 @@ namespace TFE_DarkForces
 				actorType,
 				actorName,
 				i);
-			
-			SDL_Surface* pngData = getPngFromFile(path);
+
+			// Check if we have the image from a mod. These are stored by fileName in uppercase without path.
+			char fileName[TFE_MAX_PATH];
+			FileUtil::getFileNameFromPath(path, fileName, true);
+			TFE_A11Y::toUpper(fileName);
+			SDL_Surface* pngData = TFE_Image::getExisting(fileName);
+
 			if (!pngData)
-			{ 
-				TFE_System::logWrite(LOG_ERROR, "loadFromPng", "Unable to load PNG %s", path);
-				continue;
+			{
+				pngData = getPngFromFile(path);
+				if (!pngData)
+				{
+					TFE_System::logWrite(LOG_ERROR, "loadFromPng", "Unable to load PNG %s", path);
+					continue;
+				}
 			}
 
 			array[i] = (u32*)pngData->pixels;
@@ -87,7 +97,8 @@ namespace TFE_DarkForces
 
 		for (s32 i = 0; i < actor->arraySize; i++)
 		{
-			if (actor->images[i])
+			// Mod images are freed all together when leaving the game so don't free them here; only free the actor.
+			if (actor->images[i] && !TFE_Image::isModImage(actor->images[i]))
 			{
 				TFE_Image::free(actor->images[i]);
 			}

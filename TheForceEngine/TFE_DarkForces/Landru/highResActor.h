@@ -15,6 +15,6 @@
 
 namespace TFE_DarkForces
 {
-	HighResActor* highResActor_loadFromPng(const char* lfdName, const char* actorName, u16 frameCount, bool anim = true);
+	HighResActor* highResActor_getFromPng(const char* lfdName, const char* actorName, u16 frameCount, bool anim = true);
 	void highResActor_free(HighResActor* actor);
 }

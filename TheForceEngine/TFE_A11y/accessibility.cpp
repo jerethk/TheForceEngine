@@ -692,7 +692,12 @@ namespace TFE_A11Y  // a11y is industry slang for accessibility
 	///////////////////////////////////////////
 	string toUpper(string input)
 	{
-		u8* p = (u8*)input.c_str();
+		return toUpper(input.c_str());
+	}
+
+	const char* toUpper(const char* input)
+	{
+		u8* p = (u8*)input;
 		while (*p)
 		{
 			*p = toupper((u8)*p);

@@ -6,7 +6,6 @@
 #include <assert.h>
 #include <algorithm>
 #include <vector>
-#include <string>
 #include <map>
 #include <SDL.h>
 #include <SDL_image.h>
@@ -21,6 +20,8 @@ namespace TFE_Image
 	typedef std::map<std::string, SDL_Surface*> ImageMap;
 	static ImageMap s_images;
 	static std::vector<u8> s_buffer;
+
+	static std::vector<string> s_modImages;	// A list of images loaded with a mod
 
 	static SDL_Surface* convertToRGBA(SDL_Surface* src)
 	{
@@ -86,9 +87,15 @@ namespace TFE_Image
 		return sdlimg;
 	}
 
-	SDL_Surface* get(const char* imagePath)
+	// Gets an SDL_Surface from a path and adds it to s_images (if it is not already there), returning
+	// its pointer. Keyed on the full path if keepPath = true, otherwise keyed on the filename alone.
+	SDL_Surface* get(const char* imagePath, bool keepPath)
 	{
-		ImageMap::iterator iImage = s_images.find(imagePath);
+		char fileName[TFE_MAX_PATH];
+		FileUtil::getFileNameFromPath(imagePath, fileName, true);
+		const char* key = keepPath ? imagePath : fileName;
+
+		ImageMap::iterator iImage = s_images.find(key);
 		if (iImage != s_images.end())
 		{
 			return iImage->second;
@@ -111,8 +118,36 @@ namespace TFE_Image
 			return nullptr;
 		}
 
-		s_images[imagePath] = sdlimg;
+		s_images[key] = sdlimg;
 		return sdlimg;
+	}
+
+	// Gets an SDL_Surface from a buffer of `length` bytes, and adds it to s_images, keyed on `name`. Returns
+	// its pointer.
+	SDL_Surface* get(u8* buffer, const char* name, u32 length)
+	{
+		ImageMap::iterator iImage = s_images.find(name);
+		if (iImage != s_images.end())
+		{
+			return iImage->second;
+		}
+
+		SDL_Surface* sdlimg = loadFromMemory(buffer, length);
+		if (!sdlimg)
+		{
+			return nullptr;
+		}
+
+		s_images[name] = sdlimg;
+		return sdlimg;
+	}
+
+	SDL_Surface* getExisting(std::string imageKey)
+	{
+		if (imageKey.empty()) { return nullptr; }
+
+		ImageMap::iterator iImage = s_images.find(imageKey);
+		return iImage != s_images.end() ? iImage->second : nullptr;
 	}
 
 	void free(SDL_Surface* image)
@@ -128,6 +163,21 @@ namespace TFE_Image
 				s_images.erase(iImage);
 				break;
 			}
+		}
+	}
+
+	void free(std::string imageKey)
+	{
+		if (imageKey.empty()) { return; }
+
+		ImageMap::iterator iImage = s_images.find(imageKey);
+		if (iImage != s_images.end())
+		{
+			if (iImage->second)
+			{
+				SDL_FreeSurface(iImage->second);
+			}
+			s_images.erase(iImage);
 		}
 	}
 
@@ -273,5 +323,49 @@ namespace TFE_Image
 		SDL_Surface* sdlimg = IMG_Load_RW(memops, 1);
 		if (output)
 			*output = sdlimg;
+	}
+
+	void addModImage(const char* path, const char* name)
+	{
+		if (!name) { return; }
+
+		if (get(path, false))
+		{
+			s_modImages.push_back(name);
+		}
+	}
+
+	bool isInModImageList(std::string imageName)
+	{
+		for (u32 i = 0; i < s_modImages.size(); i++)
+		{
+			if (s_modImages.at(i) == imageName)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool isModImage(SDL_Surface* sdlimg)
+	{
+		ImageMap::iterator iImage = s_images.begin();
+		for (; iImage != s_images.end(); ++iImage)
+		{
+			if (iImage->second == sdlimg && isInModImageList(iImage->first))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	void freeModImages()
+	{
+		for (u32 i = 0; i < s_modImages.size(); i++)
+		{
+			free(s_modImages.at(i));
+		}
+		s_modImages.clear();
 	}
 }

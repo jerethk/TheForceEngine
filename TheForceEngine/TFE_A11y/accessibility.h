@@ -77,4 +77,5 @@ namespace TFE_A11Y {
 	// Helpers for External Use - this really should be in a separate file
 	string toUpper(string input);
 	string toLower(string input);
+	const char* toUpper(const char* input);
 }

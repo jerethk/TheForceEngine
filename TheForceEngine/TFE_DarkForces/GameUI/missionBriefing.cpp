@@ -150,8 +150,8 @@ namespace TFE_DarkForces
 		if (highRes)
 		{
 			s_brfHighResTex = TFE_RenderBackend::createTexture(640, 400, TEX_RGBA8);
-			s_briefHigh = highResActor_loadFromPng("dfbrief", mission, 1, false);
-			s_menuHigh = highResActor_loadFromPng("dfbrief", bgAnim, s_menuActor->arraySize);
+			s_briefHigh = highResActor_getFromPng("dfbrief", mission, 1, false);
+			s_menuHigh = highResActor_getFromPng("dfbrief", bgAnim, s_menuActor->arraySize);
 			TFE_Jedi::renderer_setType(RENDERER_HARDWARE);
 			TFE_RenderBackend::bloomPostEnable(false); // disable bloom in briefing screen
 		}

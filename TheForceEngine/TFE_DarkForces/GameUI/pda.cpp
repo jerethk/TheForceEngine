@@ -1021,11 +1021,11 @@ namespace TFE_DarkForces
 
 	void pda_loadHighResActors(const char* levelName)
 	{
-		s_briefingHigh = highResActor_loadFromPng("dfbrief", levelName, 1, /*anim*/false);
-		s_goalsHigh = highResActor_loadFromPng("dfbrief", levelName, s_goalsActor->arraySize);
-		s_pdaArtHigh = highResActor_loadFromPng("menu", "pda", s_pdaArt->arraySize);
-		s_itemsHigh = highResActor_loadFromPng("dfbrief", "items", s_items->arraySize);
-		s_weaponsHigh = highResActor_loadFromPng("dfbrief", "guns", s_weapons->arraySize);
+		s_briefingHigh = highResActor_getFromPng("dfbrief", levelName, 1, /*anim*/false);
+		s_goalsHigh = highResActor_getFromPng("dfbrief", levelName, s_goalsActor->arraySize);
+		s_pdaArtHigh = highResActor_getFromPng("menu", "pda", s_pdaArt->arraySize);
+		s_itemsHigh = highResActor_getFromPng("dfbrief", "items", s_items->arraySize);
+		s_weaponsHigh = highResActor_getFromPng("dfbrief", "guns", s_weapons->arraySize);
 	}
 
 	u32 pda_blendRgbPixels(u32 srcPixel, u32 dstPixel)
