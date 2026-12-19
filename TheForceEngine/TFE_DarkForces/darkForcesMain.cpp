@@ -945,7 +945,7 @@ namespace TFE_DarkForces
 		s_runGameState.startLevel = agent_getLevelIndexFromName(levelName);
 	}
 
-	char* extractTextFileFromZip(ZipArchive& zip, u32 fileIndex)
+	char* extractFileFromZip(ZipArchive& zip, u32 fileIndex)
 	{
 		u32 bufferLen = (u32)zip.getFileLength(fileIndex);
 		char* buffer = (char*)malloc(bufferLen);
@@ -1024,25 +1024,25 @@ namespace TFE_DarkForces
 
 							if (strcasecmp(fname, "projectiles.json") == 0)
 							{
-								char* buffer = extractTextFileFromZip(*zipArchive, i);
+								char* buffer = extractFileFromZip(*zipArchive, i);
 								TFE_ExternalData::parseExternalProjectiles(buffer, true);
 								free(buffer);
 							}
 							else if (strcasecmp(fname, "effects.json") == 0)
 							{
-								char* buffer = extractTextFileFromZip(*zipArchive, i);
+								char* buffer = extractFileFromZip(*zipArchive, i);
 								TFE_ExternalData::parseExternalEffects(buffer, true);
 								free(buffer);
 							}
 							else if (strcasecmp(fname, "pickups.json") == 0)
 							{
-								char* buffer = extractTextFileFromZip(*zipArchive, i);
+								char* buffer = extractFileFromZip(*zipArchive, i);
 								TFE_ExternalData::parseExternalPickups(buffer, true);
 								free(buffer);
 							}
 							else if (strcasecmp(fname, "weapons.json") == 0)
 							{
-								char* buffer = extractTextFileFromZip(*zipArchive, i);
+								char* buffer = extractFileFromZip(*zipArchive, i);
 								TFE_ExternalData::parseExternalWeapons(buffer, true);
 								free(buffer);
 							}
@@ -1055,14 +1055,20 @@ namespace TFE_DarkForces
 								// If in logics subdirectory, attempt to load logics from JSON
 								if (strcasecmp(subdir, "logics") == 0)
 								{
-									char* buffer = extractTextFileFromZip(*zipArchive, i);
+									char* buffer = extractFileFromZip(*zipArchive, i);
 									TFE_ExternalData::ExternalLogics* logics = TFE_ExternalData::getExternalLogics();
 									TFE_ExternalData::parseLogicData(buffer, name, logics->actorLogics);
 									free(buffer);
 								}
 							}
 						}
-
+						else if (strcasecmp(zext, "png") == 0)
+						{
+							TFE_A11Y::toUpper(name);	// store name in uppercase
+							char* buffer = extractFileFromZip(*zipArchive, i);
+							TFE_Image::addModImage((u8*)buffer, zipArchive->getFileLength(i), name);
+							free(buffer);
+						}
 						else if (strcasecmp(zext, "txt") == 0)
 						{
 							char fname[TFE_MAX_PATH];
@@ -1070,7 +1076,7 @@ namespace TFE_DarkForces
 
 							if (strcasecmp(fname, "tfemessages.txt") == 0)
 							{
-								char* buffer = extractTextFileFromZip(*zipArchive, i);
+								char* buffer = extractFileFromZip(*zipArchive, i);
 								int bufferLen = zipArchive->getFileLength(i);
 
 								// Load Mod TFE Messages

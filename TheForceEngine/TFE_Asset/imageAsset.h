@@ -23,6 +23,7 @@ namespace TFE_Image
 	void readImageFromMemory(SDL_Surface** output, size_t size, const u32* pixelData);
 
 	void addModImage(const char* path, const char* name);
+	void addModImage(u8* buffer, u32 len, const char* name);
 	bool isModImage(SDL_Surface* sdlimg);
 	void freeModImages();
 }

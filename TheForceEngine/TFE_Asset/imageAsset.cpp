@@ -325,11 +325,23 @@ namespace TFE_Image
 			*output = sdlimg;
 	}
 
+	// Add a mod image from a file path.
 	void addModImage(const char* path, const char* name)
 	{
 		if (!name) { return; }
 
 		if (get(path, false))
+		{
+			s_modImages.push_back(name);
+		}
+	}
+
+	// Add a mod image from a byte buffer.
+	void addModImage(u8* buffer, u32 len, const char* name)
+	{
+		if (!name) { return; }
+
+		if (get(buffer, name, len))
 		{
 			s_modImages.push_back(name);
 		}
