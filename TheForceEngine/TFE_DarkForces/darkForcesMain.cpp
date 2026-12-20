@@ -1081,9 +1081,11 @@ namespace TFE_DarkForces
 						}
 						else if (strcasecmp(zext, "png") == 0)
 						{
-							TFE_A11Y::toUpper(name);	// store name in uppercase
+							char fileName[TFE_MAX_PATH];
+							FileUtil::getFileNameFromPath(name, fileName, true);
+							TFE_A11Y::toUpper(fileName);	// store name in uppercase
 							char* buffer = extractFileFromZip(*zipArchive, i);
-							TFE_Image::addModImage((u8*)buffer, zipArchive->getFileLength(i), name);
+							TFE_Image::addModImage((u8*)buffer, zipArchive->getFileLength(i), fileName);
 							free(buffer);
 						}
 						else if (strcasecmp(zext, "txt") == 0)
