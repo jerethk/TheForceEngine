@@ -1284,10 +1284,10 @@ namespace TFE_DarkForces
 
 					for (size_t i = 0; i < pngCount; i++)
 					{
-						std::string fName = TFE_A11Y::toUpper(fileList.at(i));	// store in uppercase
-						const char* name = fName.c_str();
-						sprintf(pngPath, "%s%s", modPath, name);
-						TFE_Image::addModImage(pngPath, name);
+						std::string fName = fileList.at(i);
+						std::string upperName = TFE_A11Y::toUpper(fName);	// store in uppercase
+						sprintf(pngPath, "%s%s", modPath, fName.c_str());
+						TFE_Image::addModImage(pngPath, upperName.c_str());
 					}
 
 					// Load external data overrides

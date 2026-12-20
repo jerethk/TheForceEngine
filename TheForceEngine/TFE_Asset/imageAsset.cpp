@@ -88,12 +88,10 @@ namespace TFE_Image
 	}
 
 	// Gets an SDL_Surface from a path and adds it to s_images (if it is not already there), returning
-	// its pointer. Keyed on the full path if keepPath = true, otherwise keyed on the filename alone.
-	SDL_Surface* get(const char* imagePath, bool keepPath)
+	// its pointer. If a key is not supplied, the path will be used as key.
+	SDL_Surface* get(const char* imagePath, const char* key)
 	{
-		char fileName[TFE_MAX_PATH];
-		FileUtil::getFileNameFromPath(imagePath, fileName, true);
-		const char* key = keepPath ? imagePath : fileName;
+		if (!key) { key = imagePath; }
 
 		ImageMap::iterator iImage = s_images.find(key);
 		if (iImage != s_images.end())
@@ -325,12 +323,16 @@ namespace TFE_Image
 			*output = sdlimg;
 	}
 
+	//////////////////
+	// Mod images
+	//////////////////
+
 	// Add a mod image from a file path.
 	void addModImage(const char* path, const char* name)
 	{
 		if (!name) { return; }
 
-		if (get(path, false))
+		if (get(path, name))
 		{
 			s_modImages.push_back(name);
 		}

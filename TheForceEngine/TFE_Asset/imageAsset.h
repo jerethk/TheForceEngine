@@ -11,7 +11,7 @@ namespace TFE_Image
 	void init();
 	void shutdown();
 
-	SDL_Surface* get(const char* imagePath, bool keepPath = true);
+	SDL_Surface* get(const char* imagePath, const char* key = nullptr);
 	SDL_Surface* getExisting(std::string imageKey);
 	SDL_Surface* loadFromMemory(const u8* buffer, size_t size);
 	void free(SDL_Surface* image);
