@@ -41,8 +41,15 @@ namespace TFE_DarkForces
 		const char* actorType = anim ? "ANIM" : "DELT";
 		const char* formatStr = anim ? "%slfd/enhanced/%s/%s%s_%d.png" : "%slfd/enhanced/%s/%s%s.png";
 
+		// fixup for ANIM_guns8 / ANIMguns_9 mistake in the DF Remaster
+		bool isGuns = strcasecmp(actorName, "guns") == 0;
+
 		for (u32 i = 0; i < numFrames; i++)
 		{
+			s32 num = isGuns && i == 8
+				? 9
+				: isGuns && i == 9 ? 8 : i;
+
 			char path[TFE_MAX_PATH];
 			sprintf(
 				path,
@@ -51,7 +58,7 @@ namespace TFE_DarkForces
 				lfdName,
 				actorType,
 				actorName,
-				i);
+				num);
 
 			// Check if we have the image from a mod. These are stored by fileName in uppercase without path.
 			char fileName[TFE_MAX_PATH];
