@@ -681,6 +681,50 @@ namespace TFE_DarkForces
 		return 0;
 	}
 
+	Tick enhancedFlyingFunc(ActorModule* module, MovementModule* moveMod)
+	{
+		ThinkerModule* flyingMod = (ThinkerModule*)module;
+		SecObject* obj = flyingMod->header.obj;
+		if (flyingMod->anim.state == STATE_DELAY)
+		{
+			flyingMod->anim.state = STATE_TURN;
+			return s_curTick + random(flyingMod->delay);
+		}
+		else if (flyingMod->anim.state == STATE_MOVE)
+		{
+			if (actor_handleSteps(moveMod, &flyingMod->target))
+			{
+				flyingMod->anim.state = STATE_DELAY;
+			}
+			SecObject* actorObj = moveMod->header.obj;
+			if (actor_arrivedAtTarget(&flyingMod->target, actorObj))
+			{
+				flyingMod->anim.state = STATE_DELAY;
+			}
+		}
+		else if (flyingMod->anim.state == STATE_TURN)
+		{
+			ActorDispatch* logic = actor_getCurrentLogic();
+
+			RSector* sector = obj->sector;
+			if (logic->targetObject && sector == logic->targetObject->sector)
+			{
+				// Target a random height above or below the target's position
+				fixed16_16 heightChange = random(FIXED(5)) - 0x28000;
+				flyingMod->target.pos.y = (logic->targetObject->posWS.y - logic->targetObject->worldHeight) - heightChange;
+				flyingMod->target.flags |= TARGET_MOVE_Y;
+				flyingMod->anim.state = STATE_MOVE;
+			}
+			else
+			{
+				flyingMod->anim.state = STATE_DELAY;
+			}
+		}
+
+		moveMod->updateTargetFunc(moveMod, &flyingMod->target);
+		return 0;
+	}
+
 	// SETUP CUSTOM LOGIC
 	Logic* custom_actor_setup(SecObject* obj, TFE_ExternalData::CustomActorLogic* cust, LogicSetupFunc* setupFunc)
 	{
@@ -756,6 +800,7 @@ namespace TFE_DarkForces
 		if (cust->isFlying)
 		{
 			ThinkerModule* flyingMod = actor_createFlyingModule((Logic*)dispatch);
+			flyingMod->header.func = enhancedFlyingFunc;
 			flyingMod->target.speedRotation = floatToAngle((f32)cust->rotationSpeed);
 			flyingMod->target.speed = FIXED(cust->speed);
 			flyingMod->target.speedVert = FIXED(cust->verticalSpeed);
